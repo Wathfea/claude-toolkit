@@ -1,0 +1,12 @@
+{
+  "name": "claude-toolkit",
+  "owner": { "name": "Wathfea" },
+  "metadata": { "description": "Project-agnostic Claude Code workflow skills" },
+  "plugins": [
+    {
+      "name": "toolkit",
+      "source": "./plugins/toolkit",
+      "description": "task-loop, unlazy, ponytail, plain-writing, second-brain and friends, plus automatic brain sync and lint"
+    }
+  ]
+}

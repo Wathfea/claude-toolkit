@@ -1,0 +1,20 @@
+{
+  "name": "toolkit",
+  "version": "0.1.0",
+  "description": "Project-agnostic workflow skills (task-loop, unlazy, ponytail, plain-writing, grill-with-docs, compound-fix, second-brain, conversation-handoff) with an automatic Second Brain sync and lint",
+  "author": { "name": "Wathfea", "url": "https://github.com/Wathfea" },
+  "repository": "https://github.com/Wathfea/claude-toolkit",
+  "license": "MIT",
+  "userConfig": {
+    "personal_brain": {
+      "type": "string",
+      "title": "Personal brain path",
+      "description": "Absolute path of your personal Obsidian vault (LLM wiki). Leave empty if you have none."
+    },
+    "team_brain": {
+      "type": "string",
+      "title": "Team brain path",
+      "description": "Absolute path of your clone of the shared team brain repo. Leave empty if your team has none."
+    }
+  }
+}

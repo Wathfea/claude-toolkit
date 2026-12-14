@@ -1,0 +1,12 @@
+# Generic leak patterns (extended regex, case-insensitive). Company words never
+# go here: they live outside the repo (see README, "Leak check").
+/Users/[^/ ]+
+/home/[^/ ]+
+C:\\Users\\
+[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
+gh[pousr]_[A-Za-z0-9]{20,}
+github_pat_[A-Za-z0-9_]{20,}
+sk-[A-Za-z0-9-]{20,}
+AKIA[0-9A-Z]{16}
+xox[abpr]-[A-Za-z0-9-]{10,}
+-----BEGIN [A-Z ]*PRIVATE KEY-----

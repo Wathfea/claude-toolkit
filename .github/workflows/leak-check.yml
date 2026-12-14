@@ -1,0 +1,20 @@
+name: leak-check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  leak-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Scan every tracked file
+        env:
+          LEAK_PATTERNS: ${{ secrets.LEAK_PATTERNS }}
+          # Pull requests from forks get no secrets; run the local hook before merging those.
+          LEAK_ALLOW_GENERIC_ONLY: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork && '1' || '0' }}
+        run: node scripts/leak-check.mjs --all
