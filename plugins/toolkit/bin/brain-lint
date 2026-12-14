@@ -33,8 +33,12 @@ const git = (...a) => execFileSync('git', ['-C', vault, ...a], { encoding: 'utf8
 
 if (commit && !claimRun()) process.exit(0);
 
-const files = walk(vault);
-const pages = files.filter((f) => f.endsWith('.md'));
+// Link targets: every file, nested repos included (a team brain cloned inside
+// a personal vault resolves in Obsidian). Pages to lint: only this repo's own,
+// non-ignored files.
+const files = walk(vault, true);
+const own = ownFiles();
+const pages = files.filter((f) => f.endsWith('.md') && own.has(f));
 const rel = (f) => relative(vault, f).split(sep).join('/');
 const byBase = new Map();
 const byPath = new Set();
@@ -134,14 +138,23 @@ if (commit) publish();
 
 // ---------------------------------------------------------------------------
 
-function walk(dir) {
+function ownFiles() {
+  try {
+    const list = git('ls-files', '-co', '--exclude-standard', '-z').split('\0').filter(Boolean);
+    return new Set(list.map((f) => join(vault, f)));
+  } catch {
+    return new Set(walk(vault, false)); // not a git repo
+  }
+}
+
+function walk(dir, nested) {
   const out = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     if (e.name.startsWith('.') || SKIP_DIRS.has(e.name)) continue;
     const p = join(dir, e.name);
     if (e.isDirectory()) {
-      if (existsSync(join(p, '.git'))) continue; // nested repo, e.g. a team brain clone
-      out.push(...walk(p));
+      if (!nested && existsSync(join(p, '.git'))) continue; // nested repo, e.g. a team brain clone
+      out.push(...walk(p, nested));
     } else if (statSync(p).isFile()) out.push(p);
   }
   return out;
