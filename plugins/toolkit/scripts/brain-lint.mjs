@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// brain-lint <vault> [--fix] [--commit]
+// node brain-lint.mjs <vault> [--fix] [--commit]
 //
 // Deterministic health check of an LLM-wiki vault:
 //   - pages without YAML frontmatter
@@ -23,7 +23,7 @@ const vault = args.find((a) => !a.startsWith('--'));
 const fix = args.includes('--fix');
 const commit = args.includes('--commit');
 if (!vault || !existsSync(vault)) {
-  console.error('usage: brain-lint <vault> [--fix] [--commit]');
+  console.error('usage: node brain-lint.mjs <vault> [--fix] [--commit]');
   process.exit(2);
 }
 

@@ -2,7 +2,7 @@
 
 Periodic health-check. Vault root: resolve it as the `second-brain` skill says (overlay `## Brain`, else `${user_config.personal_brain}`). Quote it.
 
-The deterministic checks (frontmatter, broken wikilinks, orphans, index drift, duplicate lines) run automatically: `brain-lint <vault>` from this plugin, started by the SessionStart hook every 7 days. Open findings that need a decision are in `<vault>/.lint/report.md`. This page covers the judgment checks.
+The deterministic checks (frontmatter, broken wikilinks, orphans, index drift, duplicate lines) run automatically: the toolkit plugin's `scripts/brain-lint.mjs` (`node <plugin root>/scripts/brain-lint.mjs <vault>`), started by the SessionStart hook every 7 days. Open findings that need a decision are in `<vault>/.lint/report.md`. This page covers the judgment checks.
 
 ## Checks
 

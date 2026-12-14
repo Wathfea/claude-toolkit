@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const LINT_EVERY_DAYS = 7;
 const here = dirname(fileURLToPath(import.meta.url));
-const lintScript = join(here, '..', 'bin', 'brain-lint');
+const lintScript = join(here, 'brain-lint.mjs');
 
 const brains = [
   ['team brain', process.env.CLAUDE_PLUGIN_OPTION_TEAM_BRAIN],
@@ -33,6 +33,7 @@ for (const [label, dir] of brains) {
     const child = spawn(process.execPath, [lintScript, dir, '--fix', '--commit'], {
       detached: true,
       stdio: 'ignore',
+      windowsHide: true,
     });
     child.unref();
   }

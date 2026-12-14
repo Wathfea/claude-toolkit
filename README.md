@@ -54,9 +54,11 @@ Without an overlay the defaults apply: current branch, the repo's own test comma
 
 ## Brain sync and lint
 
-A SessionStart hook pulls each configured brain (`git pull --ff-only`, 10 s limit; a failure is one warning line, the session still starts). When `.lint/last-run` in a brain is older than 7 days, it starts `brain-lint` in the background. `brain-lint` claims the run by pushing a new stamp first, so only one machine runs it. It fixes duplicate lines and missing index entries itself (`lint: auto` commit) and writes the rest to `.lint/report.md`. While that report has open items, every session gets a one-line notice.
+A SessionStart hook pulls each configured brain (`git pull --ff-only`, 10 s limit; a failure is one warning line, the session still starts). When `.lint/last-run` in a brain is older than 7 days, it starts `scripts/brain-lint.mjs` in the background. The lint claims the run by pushing a new stamp first, so only one machine runs it. It fixes duplicate lines and missing index entries itself (`lint: auto` commit) and writes the rest to `.lint/report.md`. While that report has open items, every session gets a one-line notice.
 
-Run it by hand: `brain-lint <vault> [--fix] [--commit]`.
+Run it by hand: `node plugins/toolkit/scripts/brain-lint.mjs <vault> [--fix] [--commit]`.
+
+The hooks and scripts are plain Node (no shell), so they run on macOS, Linux and Windows. The plugin has no top-level `bin/` directory, so claude.ai organization sync can install it.
 
 Add `merge=union` for the files every write touches, in the brain repo's `.gitattributes`:
 
@@ -64,6 +66,10 @@ Add `merge=union` for the files every write touches, in the brain repo's `.gitat
 index.md merge=union
 log.md merge=union
 ```
+
+## Claude Team or Enterprise
+
+claude.ai organization sync accepts only a private or internal marketplace repository. This repo is public, so offer it per project instead (`extraKnownMarketplaces` and `enabledPlugins` in the project's committed `.claude/settings.json`, as above), or have an admin mirror it into a private repo for org sync.
 
 ## Leak check
 
