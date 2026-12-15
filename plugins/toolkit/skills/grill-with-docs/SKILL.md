@@ -1,11 +1,12 @@
 ---
 name: grill-with-docs
 description: >
-  Grilling session that challenges a plan against the existing domain model,
-  sharpens terminology, and captures glossary terms and decisions in the Second
-  Brain as they crystallise. Use at the start of task-loop when domain language
-  is fuzzy, when designing a feature, or when the user wants to stress-test a
-  plan against project vocabulary.
+  Grilling session that maps what a change touches in the existing system,
+  asks about knock-on effects, edge cases, and requirements the ticket forgot,
+  challenges the plan against the domain model, and captures glossary terms
+  and decisions in the Second Brain. Use at the start of task-loop when domain
+  language is fuzzy, when a change alters existing behavior, data, or a shared
+  contract, when designing a feature, or when the user wants to stress-test a plan.
 ---
 
 # Grill with docs (Second Brain)
@@ -28,6 +29,28 @@ If a question can be answered by exploring the codebase or brain wiki, explore i
 
 Read `<vault>/AGENTS.md` before writing anything into the vault.
 
+## Map the impact before the first question
+
+Do this step before you ask anything. The questions come from the impact map, not from the ticket text alone.
+
+1. List the change points. Name each entity, field, endpoint, command, job, message, and screen that the change adds or alters.
+2. For each change point, grep its names and read the call sites. Find who reads it, writes it, calls it, and subscribes to it.
+3. When a call site crosses a service boundary, follow it one more level into the consumer.
+4. Read `gotchas.md` and `subsystems.md` for each area you found.
+5. Walk `references/impact-checklist.md` against the change. Record each area that the change can reach.
+6. Show the impact map to the user as one table: affected point, how the change affects it, evidence (`file:line` or wiki page), open question.
+
+Then grill from the map, in this order:
+
+1. Risks to data, money, external contracts, and anything that is hard to reverse.
+2. Knock-on effects on the callers and consumers in the map.
+3. Edge cases from the checklist that apply to this change.
+4. Ticket gaps: each checklist question that applies and that the ticket does not answer.
+
+Each question names the affected point and its evidence. It gives one concrete scenario and your recommended answer. Example: "`InvoiceExport` reads `status` at `export.py:88`. An invoice cancelled after export keeps its old row. Should the export skip it or send a correction? I recommend a correction row."
+
+Answer from code what code can answer. Ask the user only about intent and business rules. An affected point that the user says is out of scope stays in the map as deferred.
+
 ## Where knowledge lives (not CONTEXT.md)
 
 | Content | Second Brain path |
@@ -45,11 +68,14 @@ Create files lazily — only when you have something to write. Never store gloss
 | Run full grill | Skip or lightweight check |
 |----------------|---------------------------|
 | New feature or design change | Literal stack trace → known file |
+| Change alters existing behavior, data, or a shared contract | |
 | Ambiguous or overloaded terms in the ticket | Typo / rename / formatting |
 | User asks to stress-test the plan | Ticket fully specifies behavior |
 | Domain rule unclear from Jira alone | Glossary already covers all terms used |
 
 Lightweight check: read `glossary.md` + relevant concept pages; only open a grilling question if a term conflicts or is missing.
+
+The lightweight check also greps the names that the change alters. If a caller exists outside the ticket's scope, run the full grill.
 
 ## During the session
 
@@ -108,8 +134,9 @@ Stop grilling when:
 - All terms used in the success criteria are defined or confirmed against the glossary
 - Open design branches are resolved or explicitly deferred with a logged decision
 - No contradictions remain between user intent, glossary, and code (or contradictions are acknowledged)
+- Each row of the impact map is answered, ruled out with evidence, or deferred by the user
 
-Then hand off to `task-loop` triage (step 2) with a one-line summary of resolved vocabulary.
+Then hand off to `task-loop` triage (step 2) with a one-line summary of resolved vocabulary. Also hand off the final impact map. Task-loop Verify uses its rows as checks.
 
 ## Related skills
 

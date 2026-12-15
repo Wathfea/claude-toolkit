@@ -53,11 +53,11 @@ Capture what done looks like (ticket fields, or the prompt itself). Observable s
 
 **Non-trivial work:** write gates per `unlazy` before Act. Skip typo/rename/comment-only one-liners.
 
-## 1.5 Grill (domain language)
+## 1.5 Grill (impact and domain language)
 
-Invoke `grill-with-docs` when vocabulary is fuzzy or the change is a new behavior / cross-subsystem design.
+Invoke `grill-with-docs` when vocabulary is fuzzy or the change is a new behavior / cross-subsystem design. Also invoke it when the change alters existing behavior, data, or a shared contract. The grill maps the impact before it asks.
 
-Skip: literal file/line in a stack trace, obvious one-liner, glossary already covers every term in the success criteria.
+Skip: literal file/line in a stack trace, obvious one-liner. Also skip when the glossary covers every term in the success criteria and the change alters no existing behavior.
 
 ## 2 Triage
 
