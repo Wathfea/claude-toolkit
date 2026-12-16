@@ -135,6 +135,7 @@ Stop grilling when:
 - Open design branches are resolved or explicitly deferred with a logged decision
 - No contradictions remain between user intent, glossary, and code (or contradictions are acknowledged)
 - Each row of the impact map is answered, ruled out with evidence, or deferred by the user
+- Every factual question raised during the grill was answered by looking it up (code, brain wiki, tools), not assumed or asked of the user
 
 Then hand off to `task-loop` triage (step 2) with a one-line summary of resolved vocabulary. Also hand off the final impact map. Task-loop Verify uses its rows as checks.
 

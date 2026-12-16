@@ -51,6 +51,8 @@ project: {project folder name — optional}
 
 Generated: {ISO timestamp}
 
+> Every claim below was true at the time above and may have moved on. Check branches, PRs, issues and file state before acting on them.
+
 ## Goal
 {2-3 sentences.}
 
@@ -91,4 +93,4 @@ Generated: {ISO timestamp}
 
 ## Receiving session
 
-Next agent: read `index.md` → open latest handoff under **Handoffs**, or search `log.md` for `handoff |`.
+Next agent: read `index.md` → open latest handoff under **Handoffs**, or search `log.md` for `handoff |`. Before acting on anything in it, check the current state (branches, PRs, issues, files): the handoff describes the moment it was written.
