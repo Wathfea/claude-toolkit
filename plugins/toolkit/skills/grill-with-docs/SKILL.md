@@ -23,7 +23,7 @@ If a question can be answered by exploring the codebase or brain wiki, explore i
 
 1. Repo path = workspace root or `git rev-parse --show-toplevel`.
 2. Project name = folder basename.
-3. Brain dev-wiki: `<vault>/wiki/projects/<name>/` — read `glossary.md`, `gotchas.md`, `subsystems.md`, `overview.md` if they exist.
+3. Brain dev-wiki: `<vault>/wiki/projects/<name>/` — read `glossary.md`, `gotchas.md`, `subsystems.md`, `overview.md` if they exist. If `gotchas.md` is an index (a `gotchas/` folder is next to it), read the index and open only the area pages that match the task.
 4. Cross-project concepts: `<vault>/wiki/concepts/` — read relevant pages linked from the project wiki.
 5. Code: grep the repo when terminology must be verified against implementation.
 
@@ -36,7 +36,7 @@ Do this step before you ask anything. The questions come from the impact map, no
 1. List the change points. Name each entity, field, endpoint, command, job, message, and screen that the change adds or alters.
 2. For each change point, grep its names and read the call sites. Find who reads it, writes it, calls it, and subscribes to it.
 3. When a call site crosses a service boundary, follow it one more level into the consumer.
-4. Read `gotchas.md` and `subsystems.md` for each area you found.
+4. Read the gotchas and `subsystems.md` for each area you found. With a gotchas index, that is the matching `gotchas/<area>.md` pages.
 5. Walk `references/impact-checklist.md` against the change. Record each area that the change can reach.
 6. Show the impact map to the user as one table: affected point, how the change affects it, evidence (`file:line` or wiki page), open question.
 
@@ -59,7 +59,7 @@ Answer from code what code can answer. Ask the user only about intent and busine
 | Bounded-context map (multi-area repos) | `wiki/projects/<name>/context-map.md` |
 | Hard-to-reverse decisions (ADRs) | `wiki/projects/<name>/decisions/NNNN-slug.md` |
 | Cross-project domain concepts | `wiki/concepts/<slug>.md` |
-| Reusable fix patterns (after work) | `wiki/projects/<name>/gotchas.md` via `compound-fix` |
+| Reusable fix patterns (after work) | `wiki/projects/<name>/gotchas.md` or its area pages, via `compound-fix` |
 
 Create files lazily — only when you have something to write. Never store glossary or ADRs in the repo as `CONTEXT.md` or `docs/adr/`.
 

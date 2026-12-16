@@ -19,7 +19,7 @@ Use the `conversation-handoff` skill for `/handoff` in Claude Code. Do not write
 | Mechanism | Where | When |
 |-----------|-------|------|
 | conversation-handoff | `wiki/handoffs/` | Session switch, context limit |
-| compound-fix | `wiki/projects/<name>/gotchas.md` | Reusable dev lesson from a ticket |
+| compound-fix | `wiki/projects/<name>/gotchas.md` or `gotchas/<area>.md` | Reusable dev lesson from a ticket |
 | ingest | `raw/` + `wiki/sources/` | Articles, docs, external sources |
 | boTyna `handoff` | `HANDOFF.md` / fleet API | Multi-agent fleet only |
 
