@@ -43,7 +43,7 @@ Read `.claude/rules/task-loop-overlay.md` in the repo if it exists. It holds the
 |---------|------|--------------------|
 | `## Branch` | branch naming, base branch, ticket skill | stay on the current branch |
 | `## Verify` | where and how tests run | inferred from the repo (step 4) |
-| `## Review` | review skill or checklist | read the diff yourself |
+| `## Review` | review skill or checklist | read the diff yourself (non-trivial work: see step 6) |
 | `## Brain` | `team` or `personal` | `personal` |
 | `## Logs` | production log tool and indexes | no log search |
 
@@ -135,11 +135,22 @@ Failure = new context. Narrow diff. Re-triage if the assumption was wrong. Re-ru
 
 ## 6 Review
 
-Code changed **and** the overlay `## Review` names a skill → run it on the **full branch/worktree diff**, not only the last commit.
+Review the **full branch/worktree diff**, not only the last commit. Skip for non-code work (wiki-only, answers).
 
-No checklist skill → read the diff yourself before claiming done.
+The session that wrote the code tends to confirm its own decisions. Non-trivial work therefore gets a reviewer that did not see them.
 
-Skip for non-code work (wiki-only, answers).
+| Change | Overlay `## Review` names a skill | No review skill |
+|--------|-----------------------------------|-----------------|
+| Trivial one-liner (no gates in step 1) | run the skill in this session | read the diff yourself |
+| Non-trivial (has gates) | a fresh subagent runs the skill | the `code-review` skill if the session has it, else a fresh subagent reads the diff |
+
+Brief for the fresh subagent:
+
+- Give it only the base ref of the diff, the success criteria or gates from step 1, and the path of the review skill's `SKILL.md` to read and follow. A skill that only the user can invoke is still readable as a file.
+- Do not give it your summary, your reasons, or the Verify result. It must not start from your conclusion.
+- Ask for the findings in the review skill's own format.
+
+Then check each finding against the code yourself. Fix the confirmed ones. For each rejected one, say why. Report the review in the review skill's format.
 
 ## 7 Compound
 
