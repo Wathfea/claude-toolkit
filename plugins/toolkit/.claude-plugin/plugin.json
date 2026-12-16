@@ -1,6 +1,6 @@
 {
   "name": "toolkit",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Project-agnostic workflow skills (task-loop, unlazy, ponytail, plain-writing, grill-with-docs, compound-fix, second-brain, conversation-handoff) with an automatic Second Brain sync and lint",
   "author": { "name": "Wathfea", "url": "https://github.com/Wathfea" },
   "repository": "https://github.com/Wathfea/claude-toolkit",
