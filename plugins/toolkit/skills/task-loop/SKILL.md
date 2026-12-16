@@ -32,7 +32,7 @@ Skip: factual questions, “what is X”, read-only explanation with no change.
 
 1. Repo path = workspace root or `git rev-parse --show-toplevel`.
 2. Project name = folder basename.
-3. Brain: `<vault>/wiki/projects/<name>/` — `overview.md`, `glossary.md`, `gotchas.md`, `subsystems.md` if they exist.
+3. Brain: `<vault>/wiki/projects/<name>/` — `overview.md`, `glossary.md`, `gotchas.md`, `subsystems.md` if they exist. If `gotchas.md` is an index (a `gotchas/` folder is next to it), read the index and open only the area pages that match the task.
 Missing wiki: skip that layer. Do not invent another repo's test flow (a cluster, a container) for this one.
 
 ## Project overlay
@@ -156,7 +156,7 @@ Then check each finding against the code yourself. Fix the confirmed ones. For e
 
 ## 7 Compound
 
-Reusable insight **and** a project wiki exists → `compound-fix` → `wiki/projects/<name>/gotchas.md`.
+Reusable insight **and** a project wiki exists → `compound-fix` → `wiki/projects/<name>/gotchas.md` or its area page.
 
 ## Layers (do not invert)
 

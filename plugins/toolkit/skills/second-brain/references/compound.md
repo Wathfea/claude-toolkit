@@ -7,7 +7,7 @@ Vault root: resolve it as the `second-brain` skill says (overlay `## Brain`, els
 ## Steps
 
 1. **Decide** — reusable pattern, gotcha, or domain rule? If routine, stop.
-2. **Choose target** — default `wiki/projects/<name>/gotchas.md`; domain topics → `wiki/concepts/`.
+2. **Choose target** — default `wiki/projects/<name>/gotchas.md`, or the matching `gotchas/<area>.md` when `gotchas.md` is an index (see **Gotchas layout** in the `compound-fix` skill); domain topics → `wiki/concepts/`.
 3. **Write** using the gotcha format in the `compound-fix` skill (What / Why / Where / Refs).
 4. **Link** — add `[[wikilinks]]` to related concept pages (e.g. a `[[<concept>]]` page).
 5. **Catalog** — update `index.md` if new page; append `log.md` with `## [DATE] compound | Title`.
