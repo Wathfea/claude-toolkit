@@ -131,6 +131,8 @@ Skip this step when no page reads the changed code.
 
 Failure = new context. Narrow diff. Re-triage if the assumption was wrong. Re-run the same CHECK.
 
+The same CHECK fails after two repair attempts → stop guessing in this session. It tends to retry the same hypothesis. Give a fresh subagent only the failing CHECK and its output, the current diff, and the success criteria. Do not give it your hypotheses or the attempts you tried. Ask it for the most likely root causes, each with the evidence that would confirm it. Test those causes yourself, then continue the repair.
+
 **Stop when:** gates met, blocked, out of scope, or before destructive/unapproved ops.
 
 ## 6 Review
