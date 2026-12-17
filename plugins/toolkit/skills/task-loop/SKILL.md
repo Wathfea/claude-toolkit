@@ -96,6 +96,8 @@ Project conventions still win (DTOs, layering) when the **current** repo’s rul
 
 Cheap failing test first when the project has an obvious unit/service test target; else one line why, then Act. Prefer no new test over a bad test.
 
+If the overlay names an end-to-end suite, do the search in step 4.1 "Existing end-to-end tests" before you change code.
+
 ## 4 Verify
 
 1. If `unlazy` gates exist, those CHECKs **are** verify.
@@ -165,7 +167,7 @@ Run this step when the change can alter what a page shows or does. That includes
 
 Steps:
 
-1. Read the project overlay first. If the overlay names an end-to-end suite, extend the test for the changed flow and run it.
+1. Read the project overlay first. If the overlay names an end-to-end suite, do the steps in "Existing end-to-end tests" below. Then extend the test for the changed flow and run it.
 2. Open the changed flow in a browser. Use the built-in browser first. If the built-in browser cannot load the app (blocked assets, a host it cannot reach), ask to use the user's Chrome.
 3. Do the user's steps in the page. Read the result from the DOM, the console, and the database, not only from a screenshot.
 4. Test the failure case too. Example: the button is disabled before the edit and enabled after it.
@@ -175,7 +177,17 @@ When the end-to-end test and the manual browser check are both too much for the 
 
 Find test logins in the project wiki or in the project's own test data. Do not ask the user to type a password into the chat.
 
-Skip this step when no page reads the changed code.
+Skip this step when no page reads the changed code. Still do "Existing end-to-end tests" when the suite has API or database tests, because a backend-only change can break them.
+
+#### Existing end-to-end tests
+
+A change can break an existing test that does not cover the changed flow. Find those tests before Act, so the plan includes their updates.
+
+1. Search the suite for what the change touches: selectors, visible texts, routes, endpoint paths, table names, and column names.
+2. List each existing test that a match leads to. A match in a shared step, page object, or helper leads to each test that uses it.
+3. Update each listed test that the change breaks.
+4. Run the listed tests in Verify, together with the test for the changed flow.
+5. If the search finds no match, write in the Verify result which terms you searched.
 
 ## 5 Repair
 
