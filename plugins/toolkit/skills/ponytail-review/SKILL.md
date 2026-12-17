@@ -13,7 +13,9 @@ Review diffs for unnecessary complexity. One line per finding: location, what to
 
 ## Format
 
-`L:..`, or `:L: ...` for multi-file diffs.
+`<file>:<line>: ...` for every finding, because a finding without a location cannot be checked. A single-file diff may write `L<line>: ...`.
+
+If the repo has a `REVIEW.md`, skip what it tells reviewers to skip (for example lockfiles or generated code).
 
 Tags:
 
@@ -22,6 +24,8 @@ Tags:
 - `native:` dependency or code doing what the platform already does. Name the feature.
 - `yagni:` abstraction with one implementation, config nobody sets, layer with one caller.
 - `shrink:` same logic, fewer lines. Show the shorter form.
+
+Report at most 5 `shrink:` findings, the largest first, because they are nits and an open nit list keeps the fix rounds going.
 
 ## Scoring
 

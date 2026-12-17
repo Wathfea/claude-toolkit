@@ -6,7 +6,7 @@ description: >
   recall, save, or build up knowledge: "what do I know about X", "add this to my
   brain/second brain/vault", "remember this", "ingest this article/paper/note",
   "save this", "what have I read about", "summarize my notes on", "file this",
-  "triage my inbox", or any research/personal-knowledge question that is NOT about
+  "triage my inbox", or any research/personal-knowledge question that is not about
   a specific codebase. For code/architecture questions, search the repo instead.
 ---
 
@@ -60,11 +60,11 @@ Always read `index.md` first on a query. Always update `index.md` + append `log.
 
 ## Hard rules
 
-- NEVER fabricate. Missing fact -> say so or leave a `_` placeholder.
-- NEVER edit `raw/` or hand-edit `projects/`.
+- Do not fabricate, because the wiki is only useful if every page can be trusted. When a fact is missing, say so or leave a `_` placeholder.
+- Do not edit `raw/` or hand-edit `projects/`, because `raw/` holds the immutable sources.
 - Cite the source (path under `raw/` or URL) for every non-obvious claim.
 - Use `[[wikilinks]]` and YAML frontmatter on every wiki page.
-- **Ponytail terse chat is for answers only.** Everything written INTO the vault (wiki pages, `index.md`, `log.md`) must be full, human-readable prose. Never write compressed text into the vault.
+- **Ponytail terse chat is for answers only.** Everything written into the vault (wiki pages, `index.md`, `log.md`) must be full, human-readable prose. Never write compressed text into the vault.
 
 ## Scale note
 

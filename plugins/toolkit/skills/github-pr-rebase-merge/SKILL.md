@@ -1,108 +1,106 @@
 ---
 name: github-pr-rebase-merge
-description: Merge a stack of GitHub PRs sequentially when they share files and will cause cascading conflicts. Triggers when user says "merge the PRs sorban" or similar, and the PRs come from external forks (cannot push back to PR branch).
+description: Merge a stack of GitHub PRs sequentially when they share files and will cause cascading conflicts. Triggers when the user asks to merge the PRs one after another ("merge the PRs in order", in any language) or similar, and the PRs come from external forks (cannot push back to PR branch).
 ---
 
 # GitHub PR rebase + merge for conflicting fork PRs
 
-## Mikor használd
+## When to use
 
-- 2+ nyitott PR ugyanazon a repo-n, ami átfed fájlokon (pl. `src/web.ts`)
-- A PR-ok EXTERNAL forkból jönnek (head ref: `someuser:branch`), nem a saját repóból
-- User azt kéri, hogy sorban mergeld mindet
-- Nem tudsz pusholni a PR branch-ére (nincs write access a forkhoz)
+- 2+ open PRs on the same repo that overlap in files (for example `src/app.ts`)
+- The PRs come from an external fork (head ref: `someuser:branch`), not from the repo itself
+- The user asks you to merge all of them in order
+- You cannot push to the PR branch (no write access to the fork)
 
-## Az alap probléma
+## The core problem
 
-Ha két PR (`A`, `B`) ugyanazt a fájlt módosítja, az egyik merge után a másik CONFLICTING lesz a GitHub UI-ban, és `gh pr merge B` elbukik. Külső forkhoz nem tudsz force-pusholni egy rebaselt változatot, szóval két opció marad:
+If two PRs (`A`, `B`) change the same file, merging one makes the other CONFLICTING in the GitHub UI, and `gh pr merge B` fails. You cannot force-push a rebased version to an external fork, so two options remain:
 
-1. Koorbela/szerző rebaselje manuálisan és pusholja (lassú, emberfüggő)
-2. **Lokálisan rebaseled, majd squash-mergeled main-be, és a PR-t manuálisan close-olod** -- ez a skill
+1. The contributor rebases manually and pushes (slow, depends on a person)
+2. **Rebase locally, squash-merge into main, and close the PR manually**: this skill
 
-## Eljárás
+## Procedure
 
-### 1. Ellenőrzés és tiszta mergek (no conflict)
+### 1. Check and merge the clean ones (no conflict)
 
 ```bash
 gh pr view <N> --json mergeable,mergeStateStatus
 # MERGEABLE + CLEAN -> gh pr merge N --squash --delete-branch
-# UNKNOWN -> várj 5-10 mp-et és újra kérdezd le (GitHub lazy-resolve)
-# DIRTY + CONFLICTING -> menj a konfliktus-útra
+# UNKNOWN -> wait 5-10 s and query again (GitHub resolves this lazily)
+# DIRTY + CONFLICTING -> take the conflict path
 ```
 
-Mindegyik merge után:
+After each merge:
 ```bash
 git pull --ff-only origin main
-sleep 8  # GitHub időt igényel a mergeable status újraszámolására
+sleep 8  # GitHub needs time to recompute the mergeable status
 ```
 
-### 2. Konfliktus út (rebase + manual merge)
+### 2. Conflict path (rebase + manual merge)
 
 ```bash
-# 1. Húzd le a PR-t lokális tracking branch-re
+# 1. Check out the PR to a local tracking branch
 gh pr checkout <N>
 
-# 2. Rebaseld main-re
+# 2. Rebase onto main
 git rebase main
-# Konfliktus lesz. Rendezd a markereket (<<<<<<< / ======= / >>>>>>>)
-# Tipikus eset: két branch új importot adott ugyanahhoz az import blokkhoz -- mindkettőt tartsd meg
-# Tipikus eset: komment blokkok -- kombináld őket egy új kommentbe
-# Tipikus eset: ugyanazt a függvényt módosítják más célból -- olvasd mindkettőt és integráld
+# There will be conflicts. Resolve the markers (<<<<<<< / ======= / >>>>>>>)
+# Typical case: both branches added a new import to the same import block -- keep both
+# Typical case: comment blocks -- combine them into one new comment
+# Typical case: both change the same function for different reasons -- read both and integrate them
 
-git add <rendezett fájlok>
+git add <resolved files>
 git rebase --continue
 
-# 3. Lokálisan teszteld
-npm run typecheck
-npx vitest run
+# 3. Test locally with the project's own typecheck and test commands
+#    (overlay `## Verify`, or the package.json scripts)
 
-# 4. Próbáld pusholni a PR branch-re
+# 4. Try to push to the PR branch
 git push --force-with-lease
-# Ha "rejected (stale info)" vagy "remote rejected" -> nincs write access, menj a 5. pontra
+# "rejected (stale info)" or "remote rejected" -> no write access, go to section 3
 ```
 
-### 3. Ha nincs push access (fork scenario)
+### 3. No push access (fork scenario)
 
 ```bash
-# Checkoutold main-re, squash-mergeld a rebaselt branchet
+# Check out main and squash-merge the rebased branch
 git checkout main
-git merge --squash <rebaselt-branch-név>
+git merge --squash <rebased-branch-name>
 
-# Commitold co-author-ral
+# Commit with a co-author
 git commit -m "$(cat <<'EOF'
-<eredeti PR title> (#N)
+<original PR title> (#N)
 
 Rebased and merged manually due to conflict with <prior PR or series>.
 
-Co-authored-by: <szerző> <szerző-email>
+Co-authored-by: <author> <author-email>
 EOF
 )"
 
 git push origin main
 
-# Zárd a PR-t manuálisan
+# Close the PR manually
 gh pr close N --comment "Merged manually via rebase due to conflict with <prior PR>. See <commit-sha> on main." --delete-branch
 ```
 
-## Buktatók
+## Pitfalls
 
-- **`gh pr merge` nem elég, ha CONFLICTING.** Ne próbálkozz vele, mert `--merge` vagy `--rebase` flag se oldja meg, ha a patch egyszerűen nem applikál. Menj egyenesen a lokális rebaselésre.
-- **`gh pr checkout N` után a branch név a PR head ref-je**, pl. `v3-07-mcp-state-detection`. Ne tévesszen meg, hogy lokális branchként jelenik meg. Push-kor az `origin` a FORK URL-je (`<owner>/<repo>.git`), nem a saját origin.
-- **"Skipped deleting the remote branch of a fork"** üzenet normális `gh pr close --delete-branch`-nál. Csak a lokális branchet törli.
-- **GitHub `mergeStateStatus: UNKNOWN`** átmeneti állapot, ~5-15 másodperc alatt konszolidálódik. Ne legyél türelmetlen, várj.
-- **Ha több sorszám-szám-csúsztatás konfliktus van egy fájlban** (pl. 3-4 marker blokk), szemantikusan oldd meg, nem csak mechanikusan. Olvasd fel a környező kódot és gondold át, mit próbál mindkét verzió csinálni.
-- **A `co-authored-by` fontosság**: GitHub így még mindig hozzárendeli a szerzőnek a commitot, és a PR-ra "closed" státuszt rak, nem "merged"-et, de a kód bent van.
-- **Miután pusholtál main-re, a TÖBBI nyitott PR state UNKNOWN -> CLEAN vagy DIRTY lesz.** Mindegyiknél újra kell nézni a státuszt merge előtt, mert lehet hogy a frissen mergelt commit új konfliktust generált.
-- **`--delete-branch` flag a stacked PR-eket ZÁRJA, NEM CLOSE-olja.** Ha a PR base branch-e egy MÁSIK feat-branch (pl. a PR base = feat/slack-channel-request-workflow), és a parent PR-t `gh pr merge ... --delete-branch`-csel mergeled, a base törlődik és a child PR `state=CLOSED` lesz automatikusan -- ÉS `gh pr reopen` "Cannot open the pull request" hibát ad ÉS `gh pr edit --base main` "Cannot change the base branch of a closed pull request"-ot. Megoldás: új PR-t nyitni ugyanabból a head branchből (`gh pr create --base main --head <branch>`). A korábbi review-history a régi PR-on marad — link-eld be hivatkozással ("Re-opened after the prior PR closed when its base branch was deleted").
-- **boTyna deploy merge után**: `npm run build` külön lépésben, majd `./scripts/stop.sh` és `./scripts/start.sh` — ne egyetlen `&&` láncban (OOM kockázat).
+- **`gh pr merge` is not enough when the PR is CONFLICTING.** The `--merge` and `--rebase` flags do not help when the patch does not apply, so go to the local rebase.
+- **After `gh pr checkout N` the branch name is the PR head ref**, for example `fix/some-feature`. Do not let it mislead you that it shows as a local branch. On push, `origin` is the fork URL (`<owner>/<repo>.git`), not your own origin.
+- **"Skipped deleting the remote branch of a fork"** is normal with `gh pr close --delete-branch`. It deletes only the local branch.
+- **GitHub `mergeStateStatus: UNKNOWN`** is a transient state that settles in about 5-15 seconds. Wait, then query again.
+- **If a file has several conflict blocks** (for example 3-4 marker blocks), resolve them by meaning, not only mechanically. Read the surrounding code and work out what each version tries to do.
+- **Why `Co-authored-by` matters**: GitHub still attributes the commit to the author. The PR gets the "closed" status, not "merged", but the code is in.
+- **After you push to main, the other open PRs go from UNKNOWN to CLEAN or DIRTY.** Check the status of each one again before you merge it, because the freshly merged commit may have caused a new conflict.
+- **`--delete-branch` closes (CLOSED) the stacked PRs built on that branch, and they cannot be reopened.** If a PR's base branch is another feature branch (for example base = `feat/parent-feature`), and you merge the parent PR with `gh pr merge ... --delete-branch`, the base is deleted and the child PR becomes `state=CLOSED` automatically. After that, `gh pr reopen` fails with "Cannot open the pull request", and `gh pr edit --base main` fails with "Cannot change the base branch of a closed pull request". Fix: open a new PR from the same head branch (`gh pr create --base main --head <branch>`). The earlier review history stays on the old PR, so link to it ("Re-opened after the prior PR closed when its base branch was deleted").
 
-## Ellenőrzés
+## Verification
 
-- Minden PR után: `gh pr view <N> --json state,mergedAt` -> MERGED vagy CLOSED
-- Végén: `gh pr list --limit 10` -> a listán ne legyen a mergelendő PR-ok egyike
-- Végén: `npm run typecheck && npx vitest run` a friss main-en -> minden zöld
-- Végén: `git log --oneline -10` -> minden PR commitja ott van a main-en
+- After each PR: `gh pr view <N> --json state,mergedAt` -> MERGED or CLOSED
+- At the end: `gh pr list --limit 10` -> none of the PRs to merge is still on the list
+- At the end: the project's typecheck and test commands on the fresh main -> all green
+- At the end: `git log --oneline -10` -> every PR's commit is on main
 
-## Példa
+## Example
 
-Ha a user azt írja: "8 PR van, menj sorban, review és merge", és 3 egymás után konfliktál (mert mindegyik `src/web.ts`-t szerkeszti), az idő-becslés ~3-5 perc PR-onként konfliktussal, ~30 mp PR-onként clean merge-nél. Küldj progress update-et 50%-nál, hogy a user tudja haladsz.
+The user writes: "There are 8 PRs, go in order, review and merge", and 3 of them conflict one after another (because each one edits `src/app.ts`): merge the clean PRs per section 1, and the conflicting ones per sections 2-3.

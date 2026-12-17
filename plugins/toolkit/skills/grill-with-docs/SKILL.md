@@ -11,7 +11,7 @@ description: >
 
 # Grill with docs (Second Brain)
 
-Interview relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
+Interview the user about every aspect of the plan until you share one understanding of it. Walk down each branch of the design tree and resolve dependencies between decisions one by one. Give your recommended answer with each question.
 
 Ask the questions **one at a time**, waiting for feedback on each question before continuing.
 

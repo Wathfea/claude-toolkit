@@ -42,7 +42,7 @@ Read `.claude/rules/task-loop-overlay.md` in the repo if it exists. It holds the
 | Section | Says | Default without it |
 |---------|------|--------------------|
 | `## Branch` | branch naming, base branch, ticket skill | stay on the current branch |
-| `## Verify` | where and how tests run | inferred from the repo (step 4) |
+| `## Verify` | where and how tests run; may name one check script | inferred from the repo (step 4) |
 | `## Review` | review skill or checklist | read the diff yourself (non-trivial work: see step 6) |
 | `## Brain` | `team` or `personal` | `personal` |
 | `## Logs` | production log tool and indexes | no log search |
@@ -53,6 +53,12 @@ Capture what done looks like (ticket fields, or the prompt itself). Observable s
 
 **Non-trivial work:** write gates per `unlazy` before Act. Skip typo/rename/comment-only one-liners.
 
+Make the gates hard to fool, because a gate that passes on wrong code proves nothing:
+
+- Behavior must stay the same (migration, refactor): prefer a differential CHECK. Run the old and the new code on the same inputs and compare the outputs.
+- Otherwise prefer property-based or end-to-end CHECKs over unit tests that only check structure.
+- Do not edit a gate or acceptance test written before Act to make it pass. If one looks wrong, stop and say so. Before the done report, confirm that they did not change (see `unlazy`).
+
 ## 1.5 Grill (impact and domain language)
 
 Invoke `grill-with-docs` when vocabulary is fuzzy or the change is a new behavior / cross-subsystem design. Also invoke it when the change alters existing behavior, data, or a shared contract. The grill maps the impact before it asks.
@@ -61,7 +67,7 @@ Skip: literal file/line in a stack trace, obvious one-liner. Also skip when the 
 
 ## 2 Triage
 
-Pick ONE path:
+Pick one path:
 
 | Signal | Tool |
 |--------|------|
@@ -105,6 +111,50 @@ Cheap failing test first when the project has an obvious unit/service test targe
 
 Trivial one-liners need no test. Still do step 6 if code changed.
 
+**Project check gate.** The overlay `## Verify` or the wiki Verify section may name one check script, for example `scripts/check.sh`. That script is then the final CHECK, after the gate CHECKs. It must run from a fresh clone and exit non-zero on any failure, because the project owns what "passes" means and CI runs the same script.
+
+**Optional cloud Stop hook.** A project can add a Stop hook that runs the check script before a cloud session may stop. The project adds it in its own `.claude/settings.json`. This plugin does not ship it. The hook is a backstop only: the `unlazy` gates still decide when "done" is allowed.
+
+The hook script must:
+
+1. Run only in cloud sessions, because hooks run outside the sandbox and the checks could reach everything on a local machine.
+2. Exit 0 on pass. Exit 2 with the reason on stderr on fail, because Claude reads stderr and tries again. Exit code 1 means a broken hook, and Claude stops without a retry.
+3. End with an `echo`, because an empty stdout next to a "no such file" error on stderr looks like a missing script.
+4. Give up after 3 tries, because code that cannot pass would otherwise loop.
+5. Finish well under the 10-minute hook timeout, because Claude may stop when the hook is cancelled. Move slow checks to CI.
+
+Template, `.claude/hooks/on-stop.sh` (the blog post's script plus the try counter):
+
+```bash
+#!/bin/bash
+# Only do this in a cloud session
+[ "$CLAUDE_CODE_REMOTE" = "true" ] || exit 0
+
+# Your checks pass, so Claude can stop
+cd "$CLAUDE_PROJECT_DIR" && bash scripts/check.sh >&2 && { rm -f /tmp/check.tries; exit 0; }
+
+# Give up after 3 tries; failing code can then stop, so re-run the checks before merge
+tries=$(( $(cat /tmp/check.tries 2>/dev/null || echo 0) + 1 ))
+echo "$tries" > /tmp/check.tries
+[ "$tries" -ge 3 ] && { rm -f /tmp/check.tries; echo '{"systemMessage": "Checks still fail after 3 tries. Run scripts/check.sh before merge."}'; exit 0; }
+
+# They don't, so send Claude back
+echo "Checks failed"
+exit 2
+```
+
+Registration in the project's `.claude/settings.json` (`timeout` is in seconds):
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "bash", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"], "timeout": 540 } ] }
+    ]
+  }
+}
+```
+
 ### 4.1 Frontend check
 
 Run this step when the change can alter what a page shows or does. That includes these changes:
@@ -144,19 +194,28 @@ The session that wrote the code tends to confirm its own decisions. Non-trivial 
 | Change | Overlay `## Review` names a skill | No review skill |
 |--------|-----------------------------------|-----------------|
 | Trivial one-liner (no gates in step 1) | run the skill in this session | read the diff yourself |
-| Non-trivial (has gates) | a fresh subagent runs the skill | the `code-review` skill if the session has it, else a fresh subagent reads the diff |
+| Non-trivial (has gates) | a fresh subagent runs the skill | the `code-review` skill at `max` effort if the session has it, else a fresh subagent reads the diff |
+
+On every path, each finding needs a file and line as evidence. Report at most 5 nits, because an open nit list keeps the fix rounds going.
+
+Run the built-in `/code-review` at `max` effort on non-trivial work, because since Claude Code 2.1.348 the lower levels on Opus 5.5 and Fable focus on missed bugs only.
 
 Brief for the fresh subagent:
 
 - Give it only the base ref of the diff, the success criteria or gates from step 1, and the path of the review skill's `SKILL.md` to read and follow. A skill that only the user can invoke is still readable as a file.
+- If the repo has a `REVIEW.md`, give it that path too, because it holds the project's own review rules.
 - Do not give it your summary, your reasons, or the Verify result. It must not start from your conclusion.
-- Ask for the findings in the review skill's own format.
+- Ask for the findings in the review skill's own format, with the evidence and nit cap above.
 
 Then check each finding against the code yourself. Fix the confirmed ones. For each rejected one, say why. Report the review in the review skill's format.
 
 ## 7 Compound
 
 Reusable insight **and** a project wiki exists → `compound-fix` → `wiki/projects/<name>/gotchas.md` or its area page.
+
+## Parallel work
+
+When a step starts subagents or threads in parallel, run at most 3 at a time and give no two of them the same files. Claude Code allows 64 at a time by default, so the limit must come from this skill. Two writers on one file overwrite each other.
 
 ## Layers (do not invert)
 
