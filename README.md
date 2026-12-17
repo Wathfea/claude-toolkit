@@ -45,12 +45,14 @@ The skills never name a project. Each project answers the project-specific quest
 | Section | Says |
 |---------|------|
 | `## Branch` | branch naming, base branch, the skill that creates a branch from a ticket, the ticket site |
-| `## Verify` | where and how tests run |
+| `## Verify` | where and how tests run; may name one check script (for example `scripts/check.sh`) that is the final CHECK |
 | `## Review` | the review skill or checklist |
 | `## Brain` | `team` or `personal`: which vault `compound-fix` and `second-brain` write to |
 | `## Logs` | the production log tool and how to query it |
 
-Without an overlay the defaults apply: current branch, the repo's own test command, a diff read for review, the personal brain.
+Without an overlay the defaults apply: current branch, the repo's own test command, a diff read for review (`/code-review` at max effort for non-trivial work), the personal brain.
+
+A project can also add its own cloud Stop hook that runs its check script before a cloud session stops. `task-loop` step 4 has the template. The plugin ships no Stop hook.
 
 ## Brain sync and lint
 

@@ -12,7 +12,7 @@ description: >
 
 Make incomplete work visible. Prove outcomes against gates. Do not claim done on confidence.
 
-**Source:** [Leonxlnx/unlazy](https://github.com/Leonxlnx/unlazy) — adapted. Upstream orchestration, `gate-check.mjs`, `.unlazy/` pipelines, and Claude Stop hook are **out**.
+**Source:** [Leonxlnx/unlazy](https://github.com/Leonxlnx/unlazy) — adapted. Upstream orchestration, `gate-check.mjs`, `.unlazy/` pipelines, and the upstream Claude Stop hook are **out**. The gates stay session-local and decide when "done" is allowed. A project may add its own cloud Stop hook that runs its check script (`task-loop` step 4). That hook is only a backstop the project chooses, not part of this skill.
 
 Works with `task-loop` in **any** project. CHECK is whatever proves the outcome **here**.
 
@@ -45,7 +45,7 @@ One observable outcome per independently omittable constraint. Session-local (To
 
 ```text
 G1: <observable outcome>
-  CHECK: <command that proves it in THIS repo>
+  CHECK: <command that proves it in this repo>
   EXPECT: <success-only token the command actually prints>
   EVIDENCE: pending
 ```
@@ -59,12 +59,17 @@ Resolve CHECK in order:
 3. Inferred stack (`package.json` test script, Xcode test, README)
 4. The smallest command **you** would run to know the gate failed
 
+If the overlay or wiki Verify names one check script (for example `scripts/check.sh`), add it as a required gate, because the project owns what "passes" means.
+
 Authoring:
 
 - CHECK reads the artifact named by the outcome
 - EXPECT is a success-only marker the command prints after assertions pass — not a copied number as its own proof
 - Absence checks need a known positive control
 - Cheap failing test before the production change when the target is obvious; else one line why, then Act
+- Behavior must stay the same (migration, refactor): prefer a differential CHECK. Run the old and the new code on the same inputs and compare the outputs, because that catches changes no hand-written case covers.
+- Otherwise prefer property-based or end-to-end CHECKs over unit tests that only check structure, because a structure test passes on wrong behavior.
+- Do not edit a gate or acceptance test written before Act to make it pass, because the edited test no longer proves the gate. If one looks wrong, stop and say so. When you write them, record `git hash-object <path>` for each one in the gate's EVIDENCE line.
 
 ## Execute
 
@@ -76,12 +81,12 @@ Authoring:
 
 ## Report
 
-Re-read the original request. Report met / unmet / abandoned with ids (`G1`, `G2`). No done report while a required gate is unmet, abandoned, deferred, or waiting on an owner.
+Re-read the original request. Compare the gate and acceptance test hashes with the recorded ones. For a changed hash, show the change with `git diff` (tracked file) and treat the gate as unmet. Report met / unmet / abandoned with ids (`G1`, `G2`). No done report while a required gate is unmet, abandoned, deferred, or waiting on an owner.
 
 ## Do not import from upstream
 
 - `node …/gate-check.mjs`, `~/.unlazy/approved`, `--approve`
 - `.unlazy/<scope>/` PLAN + leaf ledgers + dispatch waves
-- Claude Code Stop hook / `install-hooks.mjs`
+- Upstream's Claude Code Stop hook / `install-hooks.mjs` (a project's own cloud backstop hook is `task-loop` step 4)
 - Depth Tree fan-out that multiplies effort per leaf
 - Copying another project’s test runner into this one

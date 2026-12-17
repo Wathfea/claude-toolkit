@@ -21,6 +21,5 @@ Use the `conversation-handoff` skill for `/handoff` in Claude Code. Do not write
 | conversation-handoff | `wiki/handoffs/` | Session switch, context limit |
 | compound-fix | `wiki/projects/<name>/gotchas.md` or `gotchas/<area>.md` | Reusable dev lesson from a ticket |
 | ingest | `raw/` + `wiki/sources/` | Articles, docs, external sources |
-| boTyna `handoff` | `HANDOFF.md` / fleet API | Multi-agent fleet only |
 
 Handoffs are **session snapshots** — stale over time. Receiving agent should verify live git/kanban state.

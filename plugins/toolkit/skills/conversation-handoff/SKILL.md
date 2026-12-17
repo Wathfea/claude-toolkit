@@ -89,7 +89,6 @@ Generated: {ISO timestamp}
 ## Routing
 
 - **This skill** — agent session handoff → Second Brain `wiki/handoffs/`.
-- **`handoff` skill** — boTyna fleet (kanban, memory API, port 3421) → `HANDOFF.md` in project root or inter-agent message. Do not use both for the same handoff unless user asks.
 
 ## Receiving session
 
